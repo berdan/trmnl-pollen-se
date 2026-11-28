@@ -3,9 +3,6 @@
 {%- assign as_of_parts = as_of | split: "-" -%}
 {%- assign as_of_month = as_of_parts[1] | plus: 0 | minus: 1 -%}
 {%- capture as_of_label -%}{{ as_of_parts[2] | plus: 0 }} {{ month_names[as_of_month] }}{%- endcapture -%}
-{%- comment -%} The lead type always gets a chart; other top-3 types get one when high. {%- endcomment -%}
-{%- assign chart_count = 1 -%}
-{%- for t in types offset: 1 limit: 2 -%}{%- if t.alert -%}{%- assign chart_count = chart_count | plus: 1 -%}{%- endif -%}{%- endfor -%}
 
 <div class="layout layout--col gap">
   {%- if types.size > 0 -%}
@@ -15,7 +12,7 @@
       <div class="content">
         <span class="value value--large lg:value--xlarge" data-value-fit="true">{{ lead.name }}</span>
         <span class="label">{% if lead.latest == nil %}Ingen mätning{% else %}{{ bucket_names[lead.level] }}{% endif %}{% if lead.forecastRising %} · prognos: stigande{% endif %}</span>
-        <span class="description">{% if lead.latest != nil %}{{ lead.latest }} {{ lead.unit }} · {% endif %}normalt {{ lead.normal }}</span>
+        <span class="description">{% if lead.latest != nil %}{{ lead.latest }} {{ lead.unit }}{% endif %}{% if lead.latest != nil and lead.normal != nil %} · {% endif %}{% if lead.normal != nil %}normalt {{ lead.normal }}{% endif %}</span>
       </div>
     </div>
     {%- for t in types offset: 1 limit: 2 -%}
@@ -24,21 +21,13 @@
       <div class="content">
         <span class="title">{{ t.name }}</span>
         <span class="label">{% if t.latest == nil %}Ingen mätning{% else %}{{ bucket_names[t.level] }}{% endif %}{% if t.forecastRising %} · prognos: stigande{% endif %}</span>
-        <span class="description">{% if t.latest != nil %}{{ t.latest }} {{ t.unit }} · {% endif %}normalt {{ t.normal }}</span>
+        <span class="description">{% if t.latest != nil %}{{ t.latest }} {{ t.unit }}{% endif %}{% if t.latest != nil and t.normal != nil %} · {% endif %}{% if t.normal != nil %}normalt {{ t.normal }}{% endif %}</span>
       </div>
     </div>
     {%- endfor -%}
   </div>
   <div class="divider"></div>
-  {%- if chart_count == 1 -%}
-  <div id="pollen-chart-0" class="w--full grow"></div>
-  {%- else -%}
-  <div class="grid grid--cols-4 grow">
-    {%- for t in types limit: chart_count -%}
-    <div id="pollen-chart-{{ forloop.index0 }}" class="h--full{% if forloop.first %} col--span-2{% endif %}"></div>
-    {%- endfor -%}
-  </div>
-  {%- endif -%}
+  <div id="pollen-chart" class="w--full grow"></div>
   {%- if lead.forecast.size > 0 -%}
   <div class="flex flex--row gap">
     <span class="label label--small">Prognos {{ lead.name | downcase }}:</span>
@@ -56,7 +45,7 @@
 </div>
 
 <div class="title_bar">
-  <span class="title">Pollen · {{ station }}</span>
+  <span class="title">Pollen · {{ station }} · {{ as_of_label }}</span>
   <span class="instance">Naturhistoriska riksmuseet · Pollentoppen (CC BY 4.0)</span>
 </div>
 
@@ -64,11 +53,8 @@
 <script src="https://trmnl.com/js/highcharts/12.3.0/highcharts.js"></script>
 <script>
   document.addEventListener("DOMContentLoaded", function () {
-    var charts = [
-      {%- for t in types limit: chart_count %}
-      { id: "pollen-chart-{{ forloop.index0 }}", name: {{ t.name | json }}, recent: {{ t.recent | json }}, normal: {{ t.recentNormal | json }} }{% unless forloop.last %},{% endunless %}
-      {%- endfor %}
-    ];
+    var el = "pollen-chart";
+    var twoBit = {% if trmnl.device.bit_depth >= 2 %}true{% else %}false{% endif %};
     var start = Date.parse("{{ window_start }}T00:00:00Z");
     function points(values) {
       return values.map(function (v, i) { return [start + i * 86400000, v]; });
@@ -81,38 +67,59 @@
         setTimeout(attempt, 50);
       })();
     }
-    whenReady(function () {
-      charts.forEach(function (c, idx) {
-        var el = c.id;
-        TRMNLCharts.watch(el, function () {
-          return Highcharts.chart(el, TRMNLCharts.merge(TRMNLCharts.options({ el: el }), {
-            chart: { type: "line", height: null, width: null, spacing: [10, 10, 5, 10] },
-            legend: { enabled: idx === 0, align: "right", verticalAlign: "top", floating: true },
-            series: [{
-              name: c.name + " {{ as_of_parts[0] }}, t.o.m. {{ as_of_label }}",
-              data: points(c.recent),
-              lineWidth: 4,
-              color: TRMNLCharts.series(0, 2, { el: el }),
-              zIndex: 2
-            }, {
-              name: c.name + " normalt",
-              data: points(c.normal),
-              lineWidth: 3,
-              dashStyle: "ShortDash",
-              color: {% if trmnl.device.bit_depth >= 2 %}"#AAAAAA"{% else %}TRMNLCharts.series(0, 2, { el: el }){% endif %},
-              zIndex: 1
-            }],
-            yAxis: { min: 0, gridLineDashStyle: "shortdot", tickAmount: 4, title: { text: null } },
-            xAxis: {
-              type: "datetime",
-              labels: { format: "{value:%e/%m}", padding: 5, y: 25 },
-              lineWidth: 0,
-              tickWidth: 1,
-              tickLength: 0,
-              tickPixelInterval: 120
+    var xAxis = {
+      type: "datetime",
+      labels: { format: "{value:%e/%m}", padding: 5, y: 25 },
+      lineWidth: 0,
+      tickWidth: 1,
+      tickLength: 0,
+      tickPixelInterval: 120
+    };
+    // One line per top-3 type on the shared 0-4 level scale, labelled at its end.
+    // Priority order sets the ink: black, dark grey, light grey (dash styles on 1-bit).
+    var levelNames = {{ bucket_names | json }}.map(function (n) { return n.replace(" halter", ""); });
+    var top = [
+      {%- for t in types limit: 3 %}
+      { name: {{ t.name | json }}, levels: {{ t.recentLevels | json }} }{% unless forloop.last %},{% endunless %}
+      {%- endfor %}
+    ];
+    var shades = ["#000000", "#555555", "#AAAAAA"];
+    var dashes = ["Solid", "ShortDash", "Dot"];
+    function options() {
+      return {
+        chart: { type: "line", height: null, width: null, spacing: [10, 80, 5, 10] },
+        legend: { enabled: false },
+        series: top.map(function (h, i) {
+          return {
+            name: h.name,
+            data: points(h.levels),
+            lineWidth: 4,
+            color: twoBit ? shades[i] : TRMNLCharts.series(0, 1, { el: el }),
+            dashStyle: twoBit ? "Solid" : dashes[i],
+            zIndex: 3 - i,
+            dataLabels: {
+              enabled: true,
+              crop: false,
+              overflow: "allow",
+              align: "left",
+              verticalAlign: "middle",
+              x: 6,
+              formatter: function () {
+                return this.point.index === this.series.data.length - 1 ? this.series.name : null;
+              }
             }
-          }));
-        });
+          };
+        }),
+        yAxis: {
+          min: 0, max: 4, tickInterval: 1, gridLineDashStyle: "shortdot", title: { text: null },
+          labels: { formatter: function () { return levelNames[this.value] || ""; } }
+        },
+        xAxis: xAxis
+      };
+    }
+    whenReady(function () {
+      TRMNLCharts.watch(el, function () {
+        return Highcharts.chart(el, TRMNLCharts.merge(TRMNLCharts.options({ el: el }), options()));
       });
     });
   });

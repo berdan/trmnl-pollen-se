@@ -77,8 +77,7 @@ function transform(input) {
       level,
       alert: level !== null && level >= 3,
       normal: round(base[today]),
-      recent,
-      recentNormal: base.slice(from, today + 1).map(round),
+      recentLevels: recent.map(v => bucket(v, p.thresholds)),
       forecastRising,
       forecast: fcDays.map(d => ({ date: String(d.time || d.date).slice(0, 10), level: d.level })),
     });

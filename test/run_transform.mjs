@@ -11,4 +11,4 @@ const out = ctx.transform({
 });
 const s = JSON.stringify(out);
 console.log(`bytes=${s.length}`);
-console.log(JSON.stringify({ ...out, forecast_text: out.forecast_text.slice(0, 60), types: out.types.map(t => ({ ...t, recent: t.recent.join(","), recentNormal: t.recentNormal.join(",") })) }, null, 1));
+console.log(JSON.stringify({ ...out, forecast_text: out.forecast_text.slice(0, 60), types: out.types.map(t => ({ ...t, recentLevels: t.recentLevels.join(",") })) }, null, 1));
