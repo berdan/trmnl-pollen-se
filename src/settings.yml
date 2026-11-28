@@ -6,7 +6,7 @@ static_data: ''
 polling_verb: get
 framework_version: 3.4.7
 serverless_language: node
-refresh_interval_floor: '60'
+refresh_interval_floor: '240'
 polling_url: |-
   https://pollentoppen.se/data/meta.json
   https://pollentoppen.se/data/history/{{ station }}/current.json
@@ -70,4 +70,4 @@ custom_fields:
   default: false
 name: Pollen (Sverige)
 description: Pollen data and forecasts for Sweden
-refresh_interval: 120
+refresh_interval: 240
