@@ -1,0 +1,63 @@
+---
+strategy: polling
+no_screen_padding: 'no'
+dark_mode: 'no'
+static_data: ''
+polling_verb: get
+framework_version: 3.4.7
+serverless_language: ''
+refresh_interval_floor: '60'
+polling_url: |-
+  https://pollentoppen.se/data/meta.json
+  https://pollentoppen.se/data/history/{{ station }}/current.json
+  https://pollentoppen.se/data/forecast/{{ station }}.json
+# TRMNL never exports headers; this one is not a secret, so it is kept here.
+polling_headers: 'User-Agent: TRMNL-Pollen/0.1 (proof of concept; +https://pollentoppen.se/oppna-data/)'
+polling_body:
+id: 554401
+oauth_enabled: 'false'
+oauth_pkce_enabled: 'no'
+custom_fields:
+- keyname: station
+  field_type: select
+  name: Mätstation
+  description: Pollenrapportens mätstation närmast dig
+  default: stockholm
+  options:
+  - Borlänge: borlange
+  - Bräkne-Hoby: brakne-hoby
+  - Eskilstuna: eskilstuna
+  - Forshaga: forshaga
+  - Gävle: gavle
+  - Göteborg: goteborg
+  - Hässleholm: hassleholm
+  - Jönköping: jonkoping
+  - Kiruna: kiruna
+  - Kristianstad: kristianstad
+  - Ljusdal: ljusdal
+  - Malmö: malmo
+  - Norrköping: norrkoping
+  - Nässjö: nassjo
+  - Piteå: pitea
+  - Skövde: skovde
+  - Stockholm: stockholm
+  - Storuman: storuman
+  - Sundsvall: sundsvall
+  - Umeå: umea
+  - Visby: visby
+  - Västervik: vastervik
+  - Östersund: ostersund
+- keyname: include_spores
+  field_type: boolean
+  name: Visa mögelsporer
+  description: Ta med Alternaria, Cladosporium och Epicoccum. De mäts i sporer per kubikmeter och saknar prognoser.
+  default: false
+- keyname: demo_date
+  field_type: date
+  name: Demodatum (POC)
+  description: Visa läget som det var detta datum i år. Lämna tomt för senaste mätningen.
+  optional: true
+  default: '2026-05-01'
+name: Pollen POC
+description: ''
+refresh_interval: 120
