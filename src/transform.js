@@ -1,5 +1,6 @@
 // Reduces Pollentoppen's files (IDX_0 meta, IDX_1 current year, IDX_2 forecast)
-// to what the screen shows. Runs in TRMNL's local JS runtime: transform(input).
+// to what the screen shows. Deployed with trmnlp, it runs in TRMNL's serverless Node
+// runtime, which calls run(input); transform(input) is the same logic.
 const MONTH_DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 const WINDOW = 14;
 // Mould spores: measured in spores/m³, no forecasts. Shown only when the user opts in.
@@ -99,7 +100,8 @@ function transform(input) {
   };
 }
 
-// trmnlp's local runner calls run(input); TRMNL's local runtime calls transform(input).
+// Serverless runtimes (TRMNL's and trmnlp's) call run(input); TRMNL's local runtime
+// calls transform(input).
 function run(input) {
   return transform(input);
 }

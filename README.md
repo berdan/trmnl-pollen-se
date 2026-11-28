@@ -52,7 +52,7 @@ TRMNL polls three of Pollentoppen's files per station:
 - `/data/history/{station}/current.json` for this year's daily counts and normals
 - `/data/forecast/{station}.json` for the latest forecast
 
-`src/transform.js` runs in TRMNL's local JavaScript runtime and reduces the
+`src/transform.js` runs in TRMNL's serverless Node runtime and reduces the
 roughly 40 KB of input to about 2 KB. It works out today's level for each type
 from Pollentoppen's thresholds and keeps the last 14 days of levels. It also
 flags rising forecasts and sorts the types.
@@ -95,3 +95,6 @@ secret.
   the top of its level (for example, hazel 1–10 is low).
 - In TRMNL's device render the chart can come out shorter than in the markup
   editor preview.
+- `trmnlp push` sets the transform's runtime to serverless Node from the `.js`
+  extension. It is not yet confirmed that serverless transforms run for people
+  who install the recipe.
