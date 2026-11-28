@@ -13,7 +13,11 @@
     <div class="item{% if t.alert %} inverse{% endif %}">
       <div class="meta"></div>
       <div class="content">
+        {%- if t.alert %}
+        <span class="value" data-value-fit="true">{{ t.name }}</span>
+        {%- else %}
         <span class="title">{{ t.name }}</span>
+        {%- endif %}
         <span class="label">{% if t.latest == nil %}Ingen mätning{% else %}{{ bucket_names[t.level] }}{% endif %}{% if t.forecastRising %} · prognos: stigande{% endif %}</span>
         <span class="description">{% if t.latest != nil %}{{ t.latest }} {{ t.unit }}{% endif %}{% if t.latest != nil and t.normal != nil %} · {% endif %}{% if t.normal != nil %}normalt {{ t.normal }}{% endif %}</span>
       </div>
