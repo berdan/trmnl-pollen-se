@@ -36,9 +36,21 @@
         setTimeout(attempt, 50);
       })();
     }
+    // End labels sit inside the plot. Lines ending on the same level share one label,
+    // owned by the highest-priority line, so no name is hidden by overlap.
+    function endLevel(levels) {
+      for (var i = levels.length - 1; i >= 0; i--) if (levels[i] !== null) return levels[i];
+      return null;
+    }
+    var labelText = top.map(function (h, i) {
+      var lvl = endLevel(h.levels);
+      for (var j = 0; j < i; j++) if (endLevel(top[j].levels) === lvl) return null;
+      return top.filter(function (o) { return endLevel(o.levels) === lvl; })
+        .map(function (o) { return o.name; }).join(", ");
+    });
     function options() {
       return {
-        chart: { type: "line", height: null, width: null, spacing: [10, 80, 5, 10] },
+        chart: { type: "line", height: null, width: null, spacing: [10, 10, 5, 10] },
         legend: { enabled: false },
         series: top.map(function (h, i) {
           return {
@@ -52,11 +64,16 @@
               enabled: true,
               crop: false,
               overflow: "allow",
-              align: "left",
+              align: "right",
               verticalAlign: "middle",
-              x: 6,
+              x: -4,
+              // White box keeps a label readable where another line runs through it.
+              backgroundColor: "#FFFFFF",
+              padding: 2,
+              // Above the line, except at the top level where there is no room above.
+              y: endLevel(h.levels) === 4 ? 16 : -16,
               formatter: function () {
-                return this.point.index === this.series.data.length - 1 ? this.series.name : null;
+                return this.point.index === this.series.data.length - 1 ? labelText[i] : null;
               }
             }
           };
@@ -75,10 +92,21 @@
         }
       };
     }
+    var chart = null;
     whenReady(function () {
       TRMNLCharts.watch(el, function () {
-        return Highcharts.chart(el, TRMNLCharts.merge(TRMNLCharts.options({ el: el }), options()));
+        chart = Highcharts.chart(el, TRMNLCharts.merge(TRMNLCharts.options({ el: el }), options()));
+        return chart;
       });
+    });
+    // The container can change size after the chart is drawn (values fitted, fonts loaded,
+    // the framework's layout pass); refit the chart whenever it does.
+    if (window.ResizeObserver) {
+      new ResizeObserver(function () { if (chart) chart.reflow(); })
+        .observe(document.getElementById(el));
+    }
+    window.addEventListener("trmnl:terminalize:stats", function () {
+      if (chart) chart.reflow();
     });
   });
 </script>
