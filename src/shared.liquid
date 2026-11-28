@@ -48,6 +48,14 @@
       return top.filter(function (o) { return endLevel(o.levels) === lvl; })
         .map(function (o) { return o.name; }).join(", ");
     });
+    // Labels go above their line, except at the top level, and except when the label one
+    // level up already hangs below its line: then this one goes below too, so two labels
+    // never meet in the band between adjacent levels.
+    var below = {};
+    for (var lvl = 4; lvl >= 0; lvl--) {
+      var labelled = labelText.some(function (t, i) { return t && endLevel(top[i].levels) === lvl; });
+      if (labelled) below[lvl] = lvl === 4 || below[lvl + 1] === true;
+    }
     function options() {
       return {
         chart: { type: "line", height: null, width: null, spacing: [10, 10, 5, 10] },
@@ -70,8 +78,8 @@
               // White box keeps a label readable where another line runs through it.
               backgroundColor: "#FFFFFF",
               padding: 2,
-              // Above the line, except at the top level where there is no room above.
-              y: endLevel(h.levels) === 4 ? 16 : -16,
+              y: below[endLevel(h.levels)] ? 16 : -16,
+              allowOverlap: true,
               formatter: function () {
                 return this.point.index === this.series.data.length - 1 ? labelText[i] : null;
               }
