@@ -12,7 +12,7 @@ polling_url: |-
   https://pollentoppen.se/data/history/{{ station }}/current.json
   https://pollentoppen.se/data/forecast/{{ station }}.json
 # TRMNL never exports headers; this one is not a secret, so it is kept here.
-polling_headers: 'User-Agent: TRMNL-Pollen/0.1 (proof of concept; +https://pollentoppen.se/oppna-data/)'
+polling_headers: 'User-Agent: TRMNL-Pollen-SE/0.1 (+https://github.com/berdan/trmnl-pollen-se)'
 polling_body:
 id: 554401
 oauth_enabled: 'false'
