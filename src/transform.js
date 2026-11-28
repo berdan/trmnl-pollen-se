@@ -45,7 +45,7 @@ function transform(input) {
   const fields = (input.trmnl && input.trmnl.plugin_settings &&
     input.trmnl.plugin_settings.custom_fields_values) || {};
 
-  const asOf = fields.demo_date || hist.measuredThrough;
+  const asOf = hist.measuredThrough;
   if (!asOf || !hist.series) return input;
   const showSpores = String(fields.include_spores) === "true";
   const today = dayIndex(asOf);

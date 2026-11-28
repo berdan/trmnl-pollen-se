@@ -6,7 +6,7 @@ static_data: ''
 polling_verb: get
 framework_version: 3.4.7
 serverless_language: node
-refresh_interval_floor: '60'
+refresh_interval_floor: '240'
 polling_url: |-
   https://pollentoppen.se/data/meta.json
   https://pollentoppen.se/data/history/{{ station }}/current.json
@@ -68,12 +68,6 @@ custom_fields:
   name: Visa mögelsporer
   description: Ta med Alternaria, Cladosporium och Epicoccum. De mäts i sporer per kubikmeter och saknar prognoser.
   default: false
-- keyname: demo_date
-  field_type: date
-  name: Demodatum (POC)
-  description: Visa läget som det var detta datum i år. Lämna tomt för senaste mätningen.
-  optional: true
-  default: '2026-05-01'
-name: Pollen POC
-description: ''
-refresh_interval: 120
+name: Pollen (Sverige)
+description: Pollen data and forecast for Sweden
+refresh_interval: 240
