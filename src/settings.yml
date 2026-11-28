@@ -69,5 +69,5 @@ custom_fields:
   description: Ta med Alternaria, Cladosporium och Epicoccum. De mäts i sporer per kubikmeter och saknar prognoser.
   default: false
 name: Pollen (Sverige)
-description: Pollen data and forecasts for Sweden
+description: Pollen data and forecast for Sweden
 refresh_interval: 240
