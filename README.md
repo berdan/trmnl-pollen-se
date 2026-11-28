@@ -75,6 +75,17 @@ cd - && node test/run_transform.mjs /tmp/pollen 2026-05-24
 The second argument is an optional date that replays the situation on that day
 of the current year.
 
+The project follows [trmnlp](https://github.com/usetrmnl/trmnlp)'s layout.
+`bin/trmnlp serve` previews it locally (it needs the `trmnl_preview` gem or
+Docker), and `bin/trmnlp lint` checks it.
+
+## Deployment
+
+`.github/workflows/trmnl.yml` runs `trmnlp lint` on every pull request. On
+`main` it also runs `trmnlp push --force`, which updates the TRMNL plugin with
+the `id` in `src/settings.yml`. The push needs a `TRMNL_API_KEY` repository
+secret.
+
 ## Known limitations
 
 - The forecast format is unverified. Outside the season Pollentoppen's forecast

@@ -1,0 +1,16 @@
+# TRMNLP configuration (local dev server only; not uploaded to TRMNL)
+# {{ env.VARIABLE }} interpolation is available here
+---
+watch:
+  - .trmnlp.yml
+  - src
+
+# values of custom fields (defined in src/settings.yml)
+custom_fields:
+  station: stockholm
+  include_spores: "false"
+
+time_zone: Europe/Stockholm
+
+variables:
+  trmnl: {}
