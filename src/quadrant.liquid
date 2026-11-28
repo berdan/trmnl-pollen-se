@@ -1,14 +1,14 @@
-<div class="layout layout--col gap--small">
+<div class="layout layout--col gap">
   {%- if types.size > 0 -%}
   {%- for t in types limit: 3 -%}
   <div class="item{% if t.alert %} inverse{% endif %}">
     <div class="meta"></div>
-    <div class="content">
+    <div class="content grow">
       <div class="flex flex--row flex--between w--full">
-        <span class="title title--small">{{ t.name }}</span>
-        <span class="label label--small">{% if t.latest == nil %}Ingen mätning{% else %}{{ bucket_names[t.level] }}{% endif %}{% if t.forecastRising %} · prognos: stigande{% endif %}</span>
+        <span class="title">{{ t.name }}</span>
+        <span class="label">{% if t.latest == nil %}Ingen mätning{% else %}{{ bucket_names[t.level] }}{% endif %}{% if t.forecastRising %} · prognos: stigande{% endif %}</span>
       </div>
-      <span class="description">{% if t.latest != nil %}{{ t.latest }} {{ t.unit }}{% endif %}{% if t.latest != nil and t.normal != nil %} · {% endif %}{% if t.normal != nil %}normalt {{ t.normal }}{% endif %}</span>
+      <span class="description description--large">{% if t.latest != nil %}{{ t.latest }} {{ t.unit }}{% endif %}{% if t.latest != nil and t.normal != nil %} · {% endif %}{% if t.normal != nil %}normalt {{ t.normal }}{% endif %}</span>
     </div>
   </div>
   {%- endfor -%}
