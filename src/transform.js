@@ -98,3 +98,8 @@ function transform(input) {
     level_names: (meta.levelNames && meta.levelNames.sv) || [],
   };
 }
+
+// trmnlp's local runner calls run(input); TRMNL's local runtime calls transform(input).
+function run(input) {
+  return transform(input);
+}

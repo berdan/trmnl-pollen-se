@@ -10,11 +10,12 @@
   Render with: types, n, bucket_names, window_start, bit_depth.
 {%- endcomment -%}
 {% template level_chart %}
-<div id="pollen-chart" class="w--full grow"></div>
+{%- assign chart_id = "pollen-chart" | append_random -%}
+<div id="{{ chart_id }}" class="w--full grow"></div>
 <script src="https://trmnl.com/js/highcharts/12.3.0/highcharts.js"></script>
 <script>
   document.addEventListener("DOMContentLoaded", function () {
-    var el = "pollen-chart";
+    var el = "{{ chart_id }}";
     var twoBit = {% if bit_depth >= 2 %}true{% else %}false{% endif %};
     var start = Date.parse("{{ window_start }}T00:00:00Z");
     var levelNames = {{ bucket_names | json }}.map(function (n) { return n.replace(" halter", ""); });
@@ -58,7 +59,8 @@
     }
     function options() {
       return {
-        chart: { type: "line", height: null, width: null, spacing: [10, 10, 5, 10] },
+        chart: { type: "line", height: null, width: null, spacing: [10, 10, 5, 10], animation: false },
+        plotOptions: { series: { animation: false } },
         legend: { enabled: false },
         series: top.map(function (h, i) {
           return {

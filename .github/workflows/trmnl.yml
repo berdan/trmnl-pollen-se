@@ -1,0 +1,38 @@
+name: TRMNL
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# The push job holds the TRMNL API key, so actions are pinned to commit SHAs and
+# the gem to a version; bump them deliberately.
+permissions:
+  contents: read
+
+env:
+  TRMNLP_VERSION: "0.34.1"
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ruby/setup-ruby@145243922b4465b78e04dd66294782c7de45901f # v1.345.0
+        with:
+          ruby-version: "4.0"
+      - run: gem install trmnl_preview -v "$TRMNLP_VERSION"
+      - run: trmnlp lint
+
+  push:
+    needs: lint
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ruby/setup-ruby@145243922b4465b78e04dd66294782c7de45901f # v1.345.0
+        with:
+          ruby-version: "4.0"
+      - run: gem install trmnl_preview -v "$TRMNLP_VERSION"
+      - run: trmnlp push --force
+        env:
+          TRMNL_API_KEY: ${{ secrets.TRMNL_API_KEY }}
