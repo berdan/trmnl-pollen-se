@@ -68,12 +68,6 @@ custom_fields:
   name: Visa mögelsporer
   description: Ta med Alternaria, Cladosporium och Epicoccum. De mäts i sporer per kubikmeter och saknar prognoser.
   default: false
-- keyname: demo_date
-  field_type: date
-  name: Demodatum (POC)
-  description: Visa läget som det var detta datum i år. Lämna tomt för senaste mätningen.
-  optional: true
-  default: '2026-05-01'
-name: Pollen POC
-description: ''
+name: Pollen (Sverige)
+description: Pollen data and forecasts for Sweden
 refresh_interval: 120
