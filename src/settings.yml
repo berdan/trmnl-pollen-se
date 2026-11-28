@@ -18,6 +18,22 @@ id: 554401
 oauth_enabled: 'false'
 oauth_pkce_enabled: 'no'
 custom_fields:
+- keyname: about
+  name: Om pluginet
+  field_type: author_bio
+  category: environment,nature
+  github_url: https://github.com/berdan/trmnl-pollen-se
+  description: >-
+    Pollenläget vid din närmaste mätstation i Sverige, direkt på din TRMNL. Välj en
+    av Pollenrapportens 23 mätstationer så visar skärmen de tre pollentyper som
+    ligger högst just nu, med halt, antal korn per kubikmeter och vad som är normalt
+    för dagen. Ett diagram visar hur nivåerna har rört sig de senaste två veckorna,
+    och höga halter lyfts fram så att de syns på avstånd. När Pollenrapportens
+    prognos pekar uppåt står det prognos: stigande. Utanför säsongen visas
+    Pollenrapportens statustext. Mögelsporer kan slås på i inställningarna.
+    Pollenmätningar från Naturhistoriska riksmuseet, Pollenrapporten. Bearbetning och
+    beräknade värden från Pollentoppen (pollentoppen.se), CC BY 4.0. Källkoden finns
+    på GitHub.
 - keyname: station
   field_type: select
   name: Mätstation
