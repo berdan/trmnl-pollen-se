@@ -6,14 +6,18 @@
       <div class="meta"></div>
       <div class="content">
         <span class="title">{{ t.name }}</span>
-        <span class="label">{% if t.latest == nil %}Ingen mätning{% else %}{{ bucket_names[t.level] }}{% endif %}{% if t.forecastRising %} · prognos: stigande{% endif %}</span>
+        <span class="label">{{ t.label }}</span>
         <span class="description">{% if t.latest != nil %}{{ t.latest }} {{ t.unit }}{% endif %}{% if t.latest != nil and t.normal != nil %} · {% endif %}{% if t.normal != nil %}normalt {{ t.normal }}{% endif %}</span>
       </div>
     </div>
     {%- endfor -%}
   </div>
   <div class="divider"></div>
+  {%- if has_measurements -%}
   {% render "level_chart", types: types, n: 2, bucket_names: bucket_names, window_start: window_start, bit_depth: trmnl.device.bit_depth %}
+  {%- else -%}
+  <span class="description" data-clamp="8">{{ forecast_text }}</span>
+  {%- endif -%}
   {%- else -%}
   <div class="flex flex--col gap">
     <span class="value value--small">Inga pollen just nu</span>

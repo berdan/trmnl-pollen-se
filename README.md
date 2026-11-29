@@ -57,6 +57,17 @@ roughly 40 KB of input to about 2 KB. It works out today's level for each type
 from Pollentoppen's thresholds and keeps the last 14 days of levels. It also
 flags rising forecasts and sorts the types.
 
+The forecast file holds the latest forecast in full, one entry per day with
+levels keyed by pollen type id, and past days stay in it. The transform starts
+at today's date in Sweden and treats the forecast as stale if that date is
+missing. A type missing from a day's levels has no forecast that day. The
+forecast text talks about "idag" and "imorgon", so it is shown only on the day
+it was issued; Pollenrapporten issues no forecasts at weekends.
+
+Early in the year a station can have a forecast but no measurements yet. The
+screen then lists the forecast types with today's forecast level and shows the
+forecast text in place of the chart.
+
 The Liquid views live in `src/`. `shared.liquid` holds the level chart, which
 all sizes render with `{% render "level_chart" %}`.
 
@@ -75,22 +86,23 @@ cd - && node test/run_transform.mjs /tmp/pollen 2026-05-24
 The second argument is an optional date that replays the situation on that day
 of the current year.
 
+`node --test test/` runs the transform's tests against
+`test/fixtures/forecast-stockholm-2026-03-25.json`, a forecast Pollentoppen sent
+as an example of the format. CI runs them on every pull request.
+
 The project follows [trmnlp](https://github.com/usetrmnl/trmnlp)'s layout.
 `bin/trmnlp serve` previews it locally (it needs the `trmnl_preview` gem or
 Docker), and `bin/trmnlp lint` checks it.
 
 ## Deployment
 
-`.github/workflows/trmnl.yml` runs `trmnlp lint` on every pull request. On
+`.github/workflows/trmnl.yml` runs `trmnlp lint` and the tests on every pull request. On
 `main` it also runs `trmnlp push --force`, which updates the TRMNL plugin with
 the `id` in `src/settings.yml`. The push needs a `TRMNL_API_KEY` repository
 secret.
 
 ## Known limitations
 
-- The forecast format is unverified. Outside the season Pollentoppen's forecast
-  has no days, so `prognos: stigande` and the forecast row assume the days look
-  like Pollenrapporten's `levelSeries` (`pollenId`, `level`, `time`).
 - Level boundaries follow Pollentoppen's thresholds, treating each threshold as
   the top of its level (for example, hazel 1–10 is low).
 - In TRMNL's device render the chart can come out shorter than in the markup
