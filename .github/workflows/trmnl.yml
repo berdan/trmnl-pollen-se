@@ -13,7 +13,7 @@ env:
   TRMNLP_VERSION: "0.34.1"
 
 jobs:
-  lint:
+  lint_and_test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -25,7 +25,7 @@ jobs:
       - run: node --test test/*.test.mjs
 
   push:
-    needs: lint
+    needs: lint_and_test
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
