@@ -1,5 +1,6 @@
 // Runs src/transform.js against saved Pollentoppen files: node test/run_transform.mjs <dir> [date]
-// The optional date replays that day by setting measuredThrough in the saved history.
+// The optional date replays that day: it sets measuredThrough in the saved history and
+// is used as today's date when reading the forecast.
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 const [dir, date] = process.argv.slice(2);
@@ -11,7 +12,7 @@ const out = ctx.transform({
   IDX_1: { ...read("history_stockholm_current.json"), ...(date ? { measuredThrough: date } : {}) },
   IDX_2: read("forecast_stockholm.json"),
   trmnl: { plugin_settings: { custom_fields_values: {} } },
-});
+}, ...(date ? [date] : []));
 const s = JSON.stringify(out);
 console.log(`bytes=${s.length}`);
 console.log(JSON.stringify({ ...out, forecast_text: out.forecast_text.slice(0, 60), types: out.types.map(t => ({ ...t, recentLevels: t.recentLevels.join(",") })) }, null, 1));

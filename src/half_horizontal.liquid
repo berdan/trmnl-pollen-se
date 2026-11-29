@@ -7,13 +7,17 @@
         <div class="meta"></div>
         <div class="content">
           <span class="title title--small">{{ t.name }}</span>
-          <span class="label label--small">{% if t.latest == nil %}Ingen mätning{% else %}{{ bucket_names[t.level] }}{% endif %}{% if t.forecastRising %} · prognos: stigande{% endif %}</span>
+          <span class="label label--small">{{ t.label }}</span>
         </div>
       </div>
       {%- endfor -%}
     </div>
     <div class="col--span-2 flex flex--col">
+      {%- if has_measurements -%}
       {% render "level_chart", types: types, n: 3, bucket_names: bucket_names, window_start: window_start, bit_depth: trmnl.device.bit_depth %}
+      {%- else -%}
+      <span class="description" data-clamp="5">{{ forecast_text }}</span>
+      {%- endif -%}
     </div>
   </div>
   {%- else -%}

@@ -5,7 +5,7 @@
       <div class="meta"></div>
       <div class="content">
         <span class="value value--large lg:value--xlarge" data-value-fit="true">{{ lead.name }}</span>
-        <span class="label">{% if lead.latest == nil %}Ingen mätning{% else %}{{ bucket_names[lead.level] }}{% endif %}{% if lead.forecastRising %} · prognos: stigande{% endif %}</span>
+        <span class="label">{{ lead.label }}</span>
         <span class="description">{% if lead.latest != nil %}{{ lead.latest }} {{ lead.unit }}{% endif %}{% if lead.latest != nil and lead.normal != nil %} · {% endif %}{% if lead.normal != nil %}normalt {{ lead.normal }}{% endif %}</span>
       </div>
     </div>
@@ -18,14 +18,18 @@
         {%- else %}
         <span class="title">{{ t.name }}</span>
         {%- endif %}
-        <span class="label">{% if t.latest == nil %}Ingen mätning{% else %}{{ bucket_names[t.level] }}{% endif %}{% if t.forecastRising %} · prognos: stigande{% endif %}</span>
+        <span class="label">{{ t.label }}</span>
         <span class="description">{% if t.latest != nil %}{{ t.latest }} {{ t.unit }}{% endif %}{% if t.latest != nil and t.normal != nil %} · {% endif %}{% if t.normal != nil %}normalt {{ t.normal }}{% endif %}</span>
       </div>
     </div>
     {%- endfor -%}
   </div>
   <div class="divider"></div>
+  {%- if has_measurements -%}
   {% render "level_chart", types: types, n: 3, bucket_names: bucket_names, window_start: window_start, bit_depth: trmnl.device.bit_depth %}
+  {%- else -%}
+  <span class="description" data-clamp="5">{{ forecast_text }}</span>
+  {%- endif -%}
   {%- if lead.forecast.size > 0 -%}
   <div class="flex flex--row gap">
     <span class="label label--small">Prognos {{ lead.name | downcase }}:</span>

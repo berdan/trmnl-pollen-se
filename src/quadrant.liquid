@@ -6,7 +6,7 @@
     <div class="content grow">
       <div class="flex flex--row flex--between w--full">
         <span class="title">{{ t.name }}</span>
-        <span class="label">{% if t.latest == nil %}Ingen mätning{% else %}{{ bucket_names[t.level] }}{% endif %}{% if t.forecastRising %} · prognos: stigande{% endif %}</span>
+        <span class="label">{{ t.label }}</span>
       </div>
       <span class="description description--large">{% if t.latest != nil %}{{ t.latest }} {{ t.unit }}{% endif %}{% if t.latest != nil and t.normal != nil %} · {% endif %}{% if t.normal != nil %}normalt {{ t.normal }}{% endif %}</span>
     </div>
