@@ -1,5 +1,5 @@
 // Tests src/transform.js against Stockholm's forecast of 2026-03-25 (Wednesday), as sent
-// by Pollentoppen, with small made-up measurements. Run: node --test test/
+// by Pollentoppen, with small made-up measurements. Run: node --test test/*.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

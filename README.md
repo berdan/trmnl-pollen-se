@@ -86,7 +86,7 @@ cd - && node test/run_transform.mjs /tmp/pollen 2026-05-24
 The second argument is an optional date that replays the situation on that day
 of the current year.
 
-`node --test test/` runs the transform's tests against
+`node --test test/*.test.mjs` runs the transform's tests against
 `test/fixtures/forecast-stockholm-2026-03-25.json`, a forecast Pollentoppen sent
 as an example of the format. CI runs them on every pull request.
 

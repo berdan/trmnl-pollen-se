@@ -22,7 +22,7 @@ jobs:
           ruby-version: "4.0"
       - run: gem install trmnl_preview -v "$TRMNLP_VERSION"
       - run: trmnlp lint
-      - run: node --test test/
+      - run: node --test test/*.test.mjs
 
   push:
     needs: lint
