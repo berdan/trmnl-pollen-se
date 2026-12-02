@@ -8,6 +8,9 @@
         <div class="content">
           <span class="title title--small">{{ t.name }}</span>
           <span class="label label--small">{{ t.label }}</span>
+          {%- if stale and forloop.first %}
+          <span class="description">Mätt {{ measured_label }}</span>
+          {%- endif %}
         </div>
       </div>
       {%- endfor -%}
@@ -23,6 +26,9 @@
   {%- else -%}
   <div class="flex flex--col gap">
     <span class="value value--small">Inga pollen just nu</span>
+    {%- if stale %}
+    <span class="label">Senast mätt {{ measured_label }}</span>
+    {%- endif %}
     <span class="description" data-clamp="3">{{ forecast_text }}</span>
   </div>
   {%- endif -%}

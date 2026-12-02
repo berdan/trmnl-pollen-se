@@ -38,9 +38,13 @@ function round(v) {
   return v === null || v === undefined ? null : Math.round(v);
 }
 
-// Today in Sweden as YYYY-MM-DD; forecast days are Swedish calendar dates.
+// Today in Sweden as YYYY-MM-DD; forecast days are Swedish calendar dates. Built from
+// parts because TRMNL's serverless Node lacks sv-SE locale data and formats in en-US.
 function swedishToday() {
-  return new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Stockholm" }).format(new Date());
+  const parts = {};
+  new Intl.DateTimeFormat("en-US", { timeZone: "Europe/Stockholm", year: "numeric", month: "2-digit", day: "2-digit" })
+    .formatToParts(new Date()).forEach(p => { parts[p.type] = p.value; });
+  return `${parts.year}-${parts.month}-${parts.day}`;
 }
 
 // calendarDate overrides today's date for replays.

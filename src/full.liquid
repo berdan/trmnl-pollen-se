@@ -6,7 +6,7 @@
       <div class="content">
         <span class="value value--large lg:value--xlarge" data-value-fit="true">{{ lead.name }}</span>
         <span class="label">{{ lead.label }}</span>
-        <span class="description">{% if lead.latest != nil %}{{ lead.latest }} {{ lead.unit }}{% endif %}{% if lead.latest != nil and lead.normal != nil %} · {% endif %}{% if lead.normal != nil %}normalt {{ lead.normal }}{% endif %}</span>
+        <span class="description">{% if lead.latest != nil %}{{ lead.latest }} {{ lead.unit }}{% endif %}{% if lead.latest != nil and lead.normal != nil %} · {% endif %}{% if lead.normal != nil %}normalt {{ lead.normal }}{% endif %}{% if stale %} · mätt {{ measured_label }}{% endif %}</span>
       </div>
     </div>
     {%- for t in types offset: 1 limit: 2 -%}
@@ -41,6 +41,9 @@
   {%- else -%}
   <div class="flex flex--col gap">
     <span class="value value--large">Inga pollen just nu</span>
+    {%- if stale %}
+    <span class="label">Senast mätt {{ measured_label }}</span>
+    {%- endif %}
     <span class="description" data-clamp="5">{{ forecast_text }}</span>
   </div>
   {%- endif -%}
