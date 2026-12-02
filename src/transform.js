@@ -105,12 +105,19 @@ function transform(input, calendarDate = swedishToday()) {
       forecastToday,
     });
   }
+  // Readings are 0 for "none" and null for "not measured". When every type's latest
+  // reading is 0 and no forecast day is above 0, nothing is in the air: show the
+  // no-pollen screen rather than types left in by a stray grain earlier in the window.
+  if (types.every(t => t.latest === 0 && t.forecast.every(d => d.level === 0))) types.length = 0;
   types.sort((a, b) => (lv(b.level, -1) - lv(a.level, -1)) || (b.forecastRising - a.forecastRising) || (lv(b.latest, 0) - lv(a.latest, 0)) ||
     (lv(b.forecastToday, -1) - lv(a.forecastToday, -1)));
 
   return {
     station: hist.region,
-    as_of: measured ? indexToDate(hist.year, today) : calendarDate,
+    // The screen is dated today so that it visibly updates; stale flags measurements
+    // older than yesterday.
+    today: calendarDate,
+    stale: measured && Date.parse(calendarDate) - Date.parse(asOf) > 86400000,
     window_start: measured ? indexToDate(hist.year, from) : null,
     measured_through: hist.measuredThrough,
     has_measurements: measured,

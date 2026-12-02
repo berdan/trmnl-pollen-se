@@ -1,8 +1,13 @@
 {%- assign lead = types | first -%}
 {%- assign month_names = "jan,feb,mar,apr,maj,jun,jul,aug,sep,okt,nov,dec" | split: "," -%}
-{%- assign as_of_parts = as_of | split: "-" -%}
-{%- assign as_of_month = as_of_parts[1] | plus: 0 | minus: 1 -%}
-{%- capture as_of_label -%}{{ as_of_parts[2] | plus: 0 }} {{ month_names[as_of_month] }}{%- endcapture -%}
+{%- assign today_parts = today | split: "-" -%}
+{%- assign today_month = today_parts[1] | plus: 0 | minus: 1 -%}
+{%- assign measured_parts = measured_through | split: "-" -%}
+{%- assign measured_month = measured_parts[1] | plus: 0 | minus: 1 -%}
+{%- capture date_label -%}
+  {{ today_parts[2] | plus: 0 }} {{ month_names[today_month] }}
+  {%- if stale %} · mätt t.o.m. {{ measured_parts[2] | plus: 0 }} {{ month_names[measured_month] }}{% endif -%}
+{%- endcapture -%}
 
 {%- comment -%}
   Daily levels (0-4) of the top `n` types, one line each, labelled at the end.

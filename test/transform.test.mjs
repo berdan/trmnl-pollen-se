@@ -29,6 +29,7 @@ const measured = {
   series: { [HAZEL]: days(83), [ALDER]: days(83), [PINE]: days(83) }, baseline: {},
 };
 const unmeasured = { region: "Stockholm", year: 2026, measuredThrough: null, series: {}, baseline: {}, summary: {} };
+const offSeason = { ...forecast, days: [], isEndOfSeason: true, issued: "2026-11-23", text: "Säsongen är slut." };
 
 function run(hist, fc, today) {
   // JSON round trip: the merge variables are serialised, and it drops the vm realm.
@@ -67,7 +68,7 @@ test("a type missing from levels has no forecast, not level 0", () => {
 test("before the first measurement the forecast alone is shown", () => {
   const out = run(unmeasured, forecast, "2026-03-25");
   assert.equal(out.has_measurements, false);
-  assert.equal(out.as_of, "2026-03-25");
+  assert.equal(out.today, "2026-03-25");
   assert.equal(out.window_start, null);
   assert.deepEqual(out.types.map(t => t.name), ["Al", "Hassel"]);
   const alder = byName(out, "Al");
@@ -78,7 +79,48 @@ test("before the first measurement the forecast alone is shown", () => {
 });
 
 test("off-season the status text is shown", () => {
-  const offSeason = { ...forecast, days: [], isEndOfSeason: true, issued: "2026-11-23", text: "Säsongen är slut." };
   const out = run(measured, offSeason, "2026-11-29");
   assert.equal(out.forecast_text, "Säsongen är slut.");
+});
+
+// 2026-11-26 is day index 329. Readings are 0 for "none" and null for "not measured".
+const lateSeries = values => [...new Array(329 - values.length + 1).fill(0), ...values];
+const late = (hazel, alder, pine) => ({
+  region: "Stockholm", year: 2026, measuredThrough: "2026-11-26",
+  series: { [HAZEL]: lateSeries(hazel), [ALDER]: lateSeries(alder), [PINE]: lateSeries(pine) }, baseline: {},
+});
+
+test("the screen is dated today and flags measurements older than yesterday", () => {
+  const out = run(late([0], [0], [3]), offSeason, "2026-12-02");
+  assert.equal(out.today, "2026-12-02");
+  assert.equal(out.measured_through, "2026-11-26");
+  assert.equal(out.stale, true);
+  assert.equal(run(late([0], [0], [3]), offSeason, "2026-11-27").stale, false);
+});
+
+test("before the first measurement nothing is stale", () => {
+  assert.equal(run(unmeasured, forecast, "2026-03-25").stale, false);
+});
+
+test("when every latest reading is zero and no forecast is above zero, nothing is shown", () => {
+  // Pine had one low reading in the window, as in Stockholm in late November 2026.
+  const out = run(late([0], [0], [3, 0, 0]), offSeason, "2026-12-02");
+  assert.deepEqual(out.types, []);
+  assert.equal(out.forecast_text, "Säsongen är slut.");
+});
+
+test("a non-zero latest reading keeps the types", () => {
+  const out = run(late([0], [0], [3]), offSeason, "2026-12-02");
+  assert.deepEqual(out.types.map(t => t.name), ["Tall"]);
+});
+
+test("a missing latest reading is not the same as zero", () => {
+  const out = run(late([0], [0], [3, null]), offSeason, "2026-12-02");
+  assert.deepEqual(out.types.map(t => t.name), ["Tall"]);
+  assert.equal(byName(out, "Tall").label, "Ingen mätning");
+});
+
+test("a forecast above zero keeps the types on a zero day", () => {
+  const out = run({ ...measured, series: { [HAZEL]: new Array(83).fill(0), [ALDER]: new Array(83).fill(0), [PINE]: new Array(83).fill(0) } }, forecast, "2026-03-25");
+  assert.deepEqual(out.types.map(t => t.name), ["Al", "Hassel"]);
 });
