@@ -15,9 +15,9 @@
   {%- else -%}
   <span class="title title--small">Inga pollen just nu</span>
   {%- if stale %}
-  <span class="label">Senast mätt {{ measured_label }}</span>
+  <span class="label label--small">Senast mätt {{ measured_label }}</span>
   {%- endif %}
-  <span class="description" data-clamp="3">{{ forecast_text }}</span>
+  <span class="description" data-clamp="7">{{ forecast_text }}</span>
   {%- endif -%}
   <div class="grow"></div>
   <span class="description">Naturhistoriska riksmuseet · Pollentoppen (CC BY 4.0)</span>
