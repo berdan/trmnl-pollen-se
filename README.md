@@ -11,8 +11,10 @@ are compared with normal, and how they have moved over the last two weeks.
 - **Today's count and normal**, e.g. `2819 korn/m³ · normalt 327`.
 - **Forecast flag** `prognos: stigande` when Pollenrapporten's forecast has a
   later day higher than the first.
-- **Off-season screen** with Pollenrapporten's status text when nothing is in
-  the air.
+- **No-pollen screen** with Pollenrapporten's status text when every type's
+  latest reading is zero and no forecast is above zero.
+- **Dated today**, with `mätt t.o.m. 26 nov` added when the latest measurement
+  is older than yesterday.
 - All four TRMNL sizes: full, half horizontal, half vertical and quadrant.
 
 The screens are in Swedish.
