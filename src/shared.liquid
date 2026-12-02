@@ -4,10 +4,8 @@
 {%- assign today_month = today_parts[1] | plus: 0 | minus: 1 -%}
 {%- assign measured_parts = measured_through | split: "-" -%}
 {%- assign measured_month = measured_parts[1] | plus: 0 | minus: 1 -%}
-{%- capture date_label -%}
-  {{ today_parts[2] | plus: 0 }} {{ month_names[today_month] }}
-  {%- if stale %} · mätt t.o.m. {{ measured_parts[2] | plus: 0 }} {{ month_names[measured_month] }}{% endif -%}
-{%- endcapture -%}
+{%- capture date_label -%}{{ today_parts[2] | plus: 0 }} {{ month_names[today_month] }}{%- endcapture -%}
+{%- capture measured_label -%}{{ measured_parts[2] | plus: 0 }} {{ month_names[measured_month] }}{%- endcapture -%}
 
 {%- comment -%}
   Daily levels (0-4) of the top `n` types, one line each, labelled at the end.

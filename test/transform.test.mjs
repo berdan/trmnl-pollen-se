@@ -124,3 +124,12 @@ test("a forecast above zero keeps the types on a zero day", () => {
   const out = run({ ...measured, series: { [HAZEL]: new Array(83).fill(0), [ALDER]: new Array(83).fill(0), [PINE]: new Array(83).fill(0) } }, forecast, "2026-03-25");
   assert.deepEqual(out.types.map(t => t.name), ["Al", "Hassel"]);
 });
+
+test("today's date is ISO even when the runtime lacks Swedish locale data", () => {
+  // TRMNL's serverless Node falls back to en-US, where sv-SE formatting gives "12/2/2026".
+  const Real = Intl.DateTimeFormat;
+  const enOnly = { ...Intl, DateTimeFormat: function (_locale, options) { return new Real("en-US", options); } };
+  const isolated = { Intl: enOnly };
+  vm.runInNewContext(readFileSync(new URL("../src/transform.js", import.meta.url), "utf8"), isolated);
+  assert.match(isolated.swedishToday(), /^\d{4}-\d{2}-\d{2}$/);
+});

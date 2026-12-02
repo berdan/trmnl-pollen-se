@@ -8,12 +8,15 @@
         <span class="title">{{ t.name }}</span>
         <span class="label">{{ t.label }}</span>
       </div>
-      <span class="description description--large">{% if t.latest != nil %}{{ t.latest }} {{ t.unit }}{% endif %}{% if t.latest != nil and t.normal != nil %} · {% endif %}{% if t.normal != nil %}normalt {{ t.normal }}{% endif %}</span>
+      <span class="description description--large">{% if t.latest != nil %}{{ t.latest }} {{ t.unit }}{% endif %}{% if t.latest != nil and t.normal != nil %} · {% endif %}{% if t.normal != nil %}normalt {{ t.normal }}{% endif %}{% if stale and forloop.first %} · mätt {{ measured_label }}{% endif %}</span>
     </div>
   </div>
   {%- endfor -%}
   {%- else -%}
   <span class="title title--small">Inga pollen just nu</span>
+  {%- if stale %}
+  <span class="label">Senast mätt {{ measured_label }}</span>
+  {%- endif %}
   <span class="description" data-clamp="3">{{ forecast_text }}</span>
   {%- endif -%}
   <div class="grow"></div>

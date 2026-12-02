@@ -13,8 +13,8 @@ are compared with normal, and how they have moved over the last two weeks.
   later day higher than the first.
 - **No-pollen screen** with Pollenrapporten's status text when every type's
   latest reading is zero and no forecast is above zero.
-- **Dated today**, with `mätt t.o.m. 26 nov` added when the latest measurement
-  is older than yesterday.
+- **Dated today.** When the latest measurement is older than yesterday, the
+  screen says when it was taken, e.g. `Senast mätt 26 nov`.
 - All four TRMNL sizes: full, half horizontal, half vertical and quadrant.
 
 The screens are in Swedish.
